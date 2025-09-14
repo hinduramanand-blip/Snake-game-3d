@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>3D स्नेक गेम</title>
+    <style>
+        body {
+            margin: 0;
+            overflow: hidden;
+            background: linear-gradient(135deg, #0d2f51, #ff7b00);
+            font-family: 'Arial', sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            color: white;
+        }
+        #game-container {
+            position: relative;
+            width: 80vmin;
+            height: 80vmin;
+            border: 2px solid #fff;
+            border-radius: 10px;
+            box-shadow: 0 0 20px rgba(255, 123, 0, 0.7);
+        }
+        #score {
+            font-size: 24px;
+            margin-bottom: 10px;
+        }
+        #ad-container {
+            margin-top: 20px;
+            width: 300px;
+            height: 50px;
+            background: #000;
+            border-radius: 5px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #ff7b00;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <div id="score">Score: 0</div>
+    <div id="game-container"></div>
+    <div id="ad-container">Ad Space - यहाँ AdSense Ad लगाएं</div>
+
+    <script>
+        // Game Variables
+        let score = 0;
+        const gameContainer = document.getElementById('game-container');
+        const scoreDisplay = document.getElementById('score');
+
+        // Initialize Game (3D Effect with CSS 3D Transform)
+        function initGame() {
+            gameContainer.innerHTML = '';
+            gameContainer.style.transformStyle = 'preserve-3d';
+            gameContainer.style.perspective = '500px';
+
+            // Create Snake and Food
+            createSnake();
+            createFood();
+        }
+
+        function createSnake() {
+            const snake = document.createElement('div');
+            snake.style.width = '20px';
+            snake.style.height = '20px';
+            snake.style.backgroundColor = '#00ff00';
+            snake.style.position = 'absolute';
+            snake.style.top = '50%';
+            snake.style.left = '50%';
+            snake.style.transform = 'translate3d(-50%, -50%, 20px)';
+            snake.id = 'snake-head';
+            gameContainer.appendChild(snake);
+        }
+
+        function createFood() {
+            const food = document.createElement('div');
+            food.style.width = '15px';
+            food.style.height = '15px';
+            food.style.backgroundColor = '#ff0000';
+            food.style.position = 'absolute';
+            food.style.borderRadius = '50%';
+            food.style.transform = 'translate3d(0, 0, 15px)';
+
+            // Random Position
+            const x = Math.floor(Math.random() * 95);
+            const y = Math.floor(Math.random() * 95);
+            food.style.left = `${x}%`;
+            food.style.top = `${y}%`;
+
+            food.id = 'food';
+            gameContainer.appendChild(food);
+        }
+
+        // Movement and Game Logic
+        document.addEventListener('keydown', (e) => {
+            const snakeHead = document.getElementById('snake-head');
+            let top = parseInt(snakeHead.style.top || '50');
+            let left = parseInt(snakeHead.style.left || '50');
+
+            switch(e.key) {
+                case 'ArrowUp':
+                    top = Math.max(top - 5, 0);
+                    break;
+                case 'ArrowDown':
+                    top = Math.min(top + 5, 95);
+                    break;
+                case 'ArrowLeft':
+                    left = Math.max(left - 5, 0);
+                    break;
+                case 'ArrowRight':
+                    left = Math.min(left + 5, 95);
+                    break;
+            }
+
+            snakeHead.style.top = `${top}%`;
+            snakeHead.style.left = `${left}%`;
+
+            checkCollision();
+        });
+
+        function checkCollision() {
+            const snakeHead = document.getElementById('snake-head');
+            const food = document.getElementById('food');
+
+            const snakeRect = snakeHead.getBoundingClientRect();
+            const foodRect = food.getBoundingClientRect();
+
+            if (
+                snakeRect.left < foodRect.right &&
+                snakeRect.right > foodRect.left &&
+                snakeRect.top < foodRect.bottom &&
+                snakeRect.bottom > foodRect.top
+            ) {
+                score += 10;
+                scoreDisplay.textContent = `Score: ${score}`;
+                food.remove();
+                createFood();
+            }
+        }
+
+        // Initialize Game
+        initGame();
+    </script>
+</body>
+</html>
